@@ -1,4 +1,4 @@
-# XieMaonan (climbQMLM) — Contribution Summary
+# Admin Console — Contribution Summary
 
 ## Features delivered
 
@@ -54,7 +54,7 @@ When no gold reference can be detected (e.g. lowercase place names), P/R/F1 now 
 
 ### ⭐ [#71] Seed default admin from AWS Secrets Manager
 
-A security fix with real depth. `V2__seed_default_admin.sql` had seeded a `super_admin` whose password (`Admin@12345`) was **publicly known and its BCrypt hash committed to the repo** — meaning anyone who could read the source could log into the back-office of every environment, production included. XieMaonan re-based admin seeding onto the **same Secrets Manager pattern the project already used for the DB and JWT secrets**:
+A security fix with real depth. `V2__seed_default_admin.sql` had seeded a `super_admin` whose password (`Admin@12345`) was **publicly known and its BCrypt hash committed to the repo** — meaning anyone who could read the source could log into the back-office of every environment, production included. This PR re-based admin seeding onto the **same Secrets Manager pattern the project already used for the DB and JWT secrets**:
 
 - **Terraform** — `random_password.admin_seed` written to Secrets Manager (`.../admin-seed`, email + random password); the ECS Java task injects `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; the execution role's `GetSecretValue` allowlist gains the new secret ARN (missing this step would fail ECS startup).
 - **Backend** — a new `AdminSeeder` (`ApplicationRunner`) that creates the `super_admin` from the injected credentials, BCrypt-hashing **at runtime**; it's a no-op if either value is blank or the admin already exists, so it never overwrites a rotated password and is safe to run on every boot. Paired with `V13__remove_compromised_default_admin.sql`, which deletes the old account **only if** it still carries the leaked hash (so a manually-changed password is left alone), while leaving V2 untouched to preserve Flyway checksums.

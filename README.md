@@ -1,4 +1,4 @@
-# LoomyTrip: Xie Maonan's contributions
+# LoomyTrip: admin console excerpt
 
 LoomyTrip is a travel-planning app built by a team of seven at NUS-ISS.
 This branch is an excerpt: it keeps only the files I wrote or contributed to, mainly the **admin console**.
